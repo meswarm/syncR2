@@ -14,3 +14,6 @@ rclone_notes_sync.log
 
 # uv (sometimes created by tooling)
 uv.lock
+
+# Local overrides (not committed)
+config.local.yaml
