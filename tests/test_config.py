@@ -53,3 +53,86 @@ jobs:
 
     with pytest.raises(ConfigError, match="Duplicate job name"):
         load_config(config_file)
+
+
+def test_dry_run_false_string_parses_false(tmp_path: Path):
+    config_file = tmp_path / "config.yaml"
+    config_file.write_text(
+        """
+global:
+  dry_run: "false"
+jobs:
+  - name: notes
+    local_dir: /tmp/source
+    remote: cf-r2:bucket/path
+    interval: 30m
+""".strip()
+    )
+    assert load_config(config_file).global_config.dry_run is False
+
+
+def test_enabled_false_string_parses_false(tmp_path: Path):
+    config_file = tmp_path / "config.yaml"
+    config_file.write_text(
+        """
+jobs:
+  - name: notes
+    enabled: "false"
+    local_dir: /tmp/source
+    remote: cf-r2:bucket/path
+    interval: 30m
+""".strip()
+    )
+    assert load_config(config_file).jobs[0].enabled is False
+
+
+def test_invalid_jobs_type_raises_config_error(tmp_path: Path):
+    config_file = tmp_path / "config.yaml"
+    config_file.write_text("jobs: not-a-list\n")
+    with pytest.raises(ConfigError, match="jobs must be a list"):
+        load_config(config_file)
+
+
+def test_missing_required_job_field_raises_config_error(tmp_path: Path):
+    config_file = tmp_path / "config.yaml"
+    config_file.write_text(
+        """
+jobs:
+  - name: notes
+    local_dir: /tmp/source
+    remote: cf-r2:bucket/path
+""".strip()
+    )
+    with pytest.raises(ConfigError, match="missing required field"):
+        load_config(config_file)
+
+
+def test_max_parallel_digit_string_parses_int(tmp_path: Path):
+    config_file = tmp_path / "config.yaml"
+    config_file.write_text(
+        """
+global:
+  max_parallel: "2"
+jobs:
+  - name: notes
+    local_dir: /tmp/source
+    remote: cf-r2:bucket/path
+    interval: 30m
+""".strip()
+    )
+    assert load_config(config_file).global_config.max_parallel == 2
+
+
+def test_zero_interval_raises_config_error(tmp_path: Path):
+    config_file = tmp_path / "config.yaml"
+    config_file.write_text(
+        """
+jobs:
+  - name: notes
+    local_dir: /tmp/source
+    remote: cf-r2:bucket/path
+    interval: 0m
+""".strip()
+    )
+    with pytest.raises(ConfigError, match="zero not allowed"):
+        load_config(config_file)
