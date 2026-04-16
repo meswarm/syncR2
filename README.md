@@ -23,6 +23,13 @@ mesync list --config config.example.yaml
 mesync test notes --config config.example.yaml
 ```
 
+The checked-in `config.example.yaml` includes **machine-specific** `local_dir` paths and `remote` values. On your machine, either edit paths/remotes in a **gitignored** `config.local.yaml` (recommended) or update `config.example.yaml` locally before expecting `mesync test` to pass.
+
+Expected smoke output (names and intervals come from your YAML):
+
+- `mesync list ...` prints one line per job, for example `notes	enabled=True	interval=30m`.
+- `mesync test notes ...` prints `Job notes passed local checks` when `rclone` is installed and the `notes` job's `local_dir` exists.
+
 For a safe first `mesync run`, enable a dry run so `rclone` is invoked with `--dry-run` and no data is changed. Either temporarily set `global.dry_run: true` in a copy of your config, or create a one-off file (for example `/tmp/mesync-dryrun.yaml`) that is identical to your real config except `global.dry_run: true`, then:
 
 ```bash
