@@ -14,10 +14,12 @@ pip install -e ".[dev]"
 
 See `config.example.yaml`.
 
-## Commands
+## Usage
 
-- `mesync list --config config.yaml`
-- `mesync test notes --config config.yaml`
-- `mesync run notes --config config.yaml`
-- `mesync run-all --config config.yaml`
-- `mesync daemon --config config.yaml`
+```bash
+mesync list --config config.example.yaml
+mesync test notes --config config.example.yaml
+mesync run notes --config config.example.yaml
+mesync run-all --config config.example.yaml
+mesync daemon --config config.example.yaml
+```

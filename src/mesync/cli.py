@@ -1,16 +1,61 @@
-"""Minimal Mesync CLI (placeholder until real commands land)."""
+from __future__ import annotations
+
+from pathlib import Path
 
 import typer
 
-app = typer.Typer(
-    help="Mesync: thin rclone wrapper for config-driven backups to R2.",
-)
+from mesync.config import ConfigError, load_config
+from mesync.models import AppConfig
+from mesync.runner import get_job_by_name, run_all_jobs, run_job, test_job
+from mesync.scheduler import run_daemon
+
+app = typer.Typer(help="Config-driven rclone wrapper for R2 backups")
 
 
-@app.callback(invoke_without_command=True)
-def _main(ctx: typer.Context) -> None:
-    if ctx.invoked_subcommand is None:
-        typer.echo(
-            "Mesync CLI placeholder; use mesync --help for options. "
-            "Real commands will be added in a later task.",
-        )
+def _load_app_config(config: Path) -> AppConfig:
+    try:
+        return load_config(config)
+    except ConfigError as e:
+        raise typer.BadParameter(str(e), param_hint="config file") from e
+
+
+@app.command("list")
+def list_jobs(config: Path = typer.Option(..., exists=True, dir_okay=False)):
+    app_config = _load_app_config(config)
+    for job in app_config.jobs:
+        typer.echo(f"{job.name}\tenabled={job.enabled}\tinterval={job.interval}")
+
+
+@app.command("test")
+def test_command(name: str, config: Path = typer.Option(..., exists=True, dir_okay=False)):
+    app_config = _load_app_config(config)
+    job = get_job_by_name(app_config, name)
+    ok, message = test_job(app_config.global_config, job)
+    typer.echo(message)
+    raise typer.Exit(code=0 if ok else 1)
+
+
+@app.command("run")
+def run_command_cli(name: str, config: Path = typer.Option(..., exists=True, dir_okay=False)):
+    app_config = _load_app_config(config)
+    job = get_job_by_name(app_config, name)
+    result = run_job(app_config.global_config, job)
+    typer.echo(result.summary)
+    raise typer.Exit(code=0 if result.success else 1)
+
+
+@app.command("run-all")
+def run_all_command(config: Path = typer.Option(..., exists=True, dir_okay=False)):
+    app_config = _load_app_config(config)
+    results = run_all_jobs(app_config)
+    failed = False
+    for result in results:
+        typer.echo(result.summary)
+        failed = failed or not result.success
+    raise typer.Exit(code=1 if failed else 0)
+
+
+@app.command("daemon")
+def daemon_command(config: Path = typer.Option(..., exists=True, dir_okay=False)):
+    app_config = _load_app_config(config)
+    run_daemon(app_config)
