@@ -1,0 +1,11 @@
+.worktrees/
+worktrees/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local logs can be large and noisy
+rclone_notes_sync.log
