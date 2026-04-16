@@ -11,6 +11,22 @@ from mesync.scheduler import run_daemon
 
 app = typer.Typer(help="Config-driven rclone wrapper for R2 backups")
 
+_DEFAULT_CONFIG = Path("config.yaml")
+
+
+def _resolve_config_path(config: Path | None) -> Path:
+    if config is not None:
+        return config
+
+    candidate = Path.cwd() / _DEFAULT_CONFIG
+    if candidate.exists():
+        return candidate
+
+    raise typer.BadParameter(
+        "Missing config file. Pass --config PATH, or create ./config.yaml in the current directory.",
+        param_hint="--config",
+    )
+
 
 def _load_app_config(config: Path) -> AppConfig:
     try:
@@ -29,15 +45,32 @@ def _get_job_or_exit(app_config: AppConfig, name: str) -> JobConfig:
 
 
 @app.command("list")
-def list_jobs(config: Path = typer.Option(..., exists=True, dir_okay=False)):
-    app_config = _load_app_config(config)
+def list_jobs(
+    config: Path | None = typer.Option(
+        None,
+        "--config",
+        exists=True,
+        dir_okay=False,
+        help="Path to YAML config. Defaults to ./config.yaml when omitted.",
+    ),
+):
+    app_config = _load_app_config(_resolve_config_path(config))
     for job in app_config.jobs:
         typer.echo(f"{job.name}\tenabled={job.enabled}\tinterval={job.interval}")
 
 
 @app.command("test")
-def test_command(name: str, config: Path = typer.Option(..., exists=True, dir_okay=False)):
-    app_config = _load_app_config(config)
+def test_command(
+    name: str,
+    config: Path | None = typer.Option(
+        None,
+        "--config",
+        exists=True,
+        dir_okay=False,
+        help="Path to YAML config. Defaults to ./config.yaml when omitted.",
+    ),
+):
+    app_config = _load_app_config(_resolve_config_path(config))
     job = _get_job_or_exit(app_config, name)
     ok, message = test_job(app_config.global_config, job)
     typer.echo(message)
@@ -45,8 +78,17 @@ def test_command(name: str, config: Path = typer.Option(..., exists=True, dir_ok
 
 
 @app.command("run")
-def run_command_cli(name: str, config: Path = typer.Option(..., exists=True, dir_okay=False)):
-    app_config = _load_app_config(config)
+def run_command_cli(
+    name: str,
+    config: Path | None = typer.Option(
+        None,
+        "--config",
+        exists=True,
+        dir_okay=False,
+        help="Path to YAML config. Defaults to ./config.yaml when omitted.",
+    ),
+):
+    app_config = _load_app_config(_resolve_config_path(config))
     job = _get_job_or_exit(app_config, name)
     result = run_job(app_config.global_config, job)
     typer.echo(result.summary)
@@ -54,8 +96,16 @@ def run_command_cli(name: str, config: Path = typer.Option(..., exists=True, dir
 
 
 @app.command("run-all")
-def run_all_command(config: Path = typer.Option(..., exists=True, dir_okay=False)):
-    app_config = _load_app_config(config)
+def run_all_command(
+    config: Path | None = typer.Option(
+        None,
+        "--config",
+        exists=True,
+        dir_okay=False,
+        help="Path to YAML config. Defaults to ./config.yaml when omitted.",
+    ),
+):
+    app_config = _load_app_config(_resolve_config_path(config))
     results = run_all_jobs(app_config)
     failed = False
     for result in results:
@@ -65,6 +115,14 @@ def run_all_command(config: Path = typer.Option(..., exists=True, dir_okay=False
 
 
 @app.command("daemon")
-def daemon_command(config: Path = typer.Option(..., exists=True, dir_okay=False)):
-    app_config = _load_app_config(config)
+def daemon_command(
+    config: Path | None = typer.Option(
+        None,
+        "--config",
+        exists=True,
+        dir_okay=False,
+        help="Path to YAML config. Defaults to ./config.yaml when omitted.",
+    ),
+):
+    app_config = _load_app_config(_resolve_config_path(config))
     run_daemon(app_config)

@@ -19,7 +19,7 @@ dev = [
 ]
 
 [project.scripts]
-mesync = "mesync.cli:app"
+syncR2 = "mesync.cli:app"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
