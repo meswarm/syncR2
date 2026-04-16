@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import time
 
 from mesync.models import AppConfig, JobConfig
@@ -17,11 +18,20 @@ def build_due_jobs(config: AppConfig, now: float, last_run: dict[str, float]) ->
     return due_jobs
 
 
-def run_daemon(config: AppConfig, sleep_seconds: int = 5) -> None:
+def run_daemon(config: AppConfig, sleep_seconds: int = 5, max_iterations: int | None = None) -> None:
     last_run: dict[str, float] = {}
+    logger = logging.getLogger("mesync.daemon")
+    iterations = 0
     while True:
         now = time.time()
         for job in build_due_jobs(config, now=now, last_run=last_run):
-            run_job(config.global_config, job)
-            last_run[job.name] = time.time()
+            try:
+                run_job(config.global_config, job)
+                last_run[job.name] = time.time()
+            except Exception:
+                logger.exception("Job %r failed", job.name)
         time.sleep(sleep_seconds)
+        if max_iterations is not None:
+            iterations += 1
+            if iterations >= max_iterations:
+                break
