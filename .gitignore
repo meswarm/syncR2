@@ -11,3 +11,6 @@ __pycache__/
 
 # Local logs can be large and noisy
 rclone_notes_sync.log
+
+# uv (sometimes created by tooling)
+uv.lock
