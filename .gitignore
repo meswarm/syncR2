@@ -1,6 +1,8 @@
 .worktrees/
 worktrees/
 .venv/
+*.egg-info/
+src/*.egg-info/
 __pycache__/
 *.py[cod]
 .pytest_cache/

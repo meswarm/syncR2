@@ -1,0 +1,15 @@
+global:
+  rclone_bin: rclone
+  log_dir: ~/.local/share/mesync/logs
+  max_parallel: 1
+  dry_run: false
+
+jobs:
+  - name: notes
+    enabled: true
+    local_dir: /home/txl/Code/meswarm/notes/vault
+    remote: cf-r2:meswarm-notes-vault/sync
+    backup_dir: cf-r2:meswarm-notes-vault/trash/{{date}}
+    interval: 30m
+    excludes:
+      - ".obsidian/cache/**"
