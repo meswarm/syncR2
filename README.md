@@ -14,6 +14,8 @@ pip install -e ".[dev]"
 
 See `config.example.yaml`. For machine-specific paths, remotes, or other private tweaks, copy it to `config.local.yaml` (gitignored) and point `--config` at that file.
 
+`global.max_parallel` must be `1` for now; higher values are rejected at config load until parallel job execution is implemented.
+
 ## Local verification
 
 After `pip install -e ".[dev]"` from the repository root, smoke-test the CLI against the checked-in example:

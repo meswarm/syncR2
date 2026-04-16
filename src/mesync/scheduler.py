@@ -27,9 +27,10 @@ def run_daemon(config: AppConfig, sleep_seconds: int = 5, max_iterations: int | 
         for job in build_due_jobs(config, now=now, last_run=last_run):
             try:
                 run_job(config.global_config, job)
-                last_run[job.name] = time.time()
             except Exception:
                 logger.exception("Job %r failed", job.name)
+            finally:
+                last_run[job.name] = time.time()
         time.sleep(sleep_seconds)
         if max_iterations is not None:
             iterations += 1

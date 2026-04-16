@@ -107,12 +107,12 @@ jobs:
         load_config(config_file)
 
 
-def test_max_parallel_digit_string_parses_int(tmp_path: Path):
+def test_max_parallel_one_digit_string_parses(tmp_path: Path):
     config_file = tmp_path / "config.yaml"
     config_file.write_text(
         """
 global:
-  max_parallel: "2"
+  max_parallel: "1"
 jobs:
   - name: notes
     local_dir: /tmp/source
@@ -120,7 +120,39 @@ jobs:
     interval: 30m
 """.strip()
     )
-    assert load_config(config_file).global_config.max_parallel == 2
+    assert load_config(config_file).global_config.max_parallel == 1
+
+
+def test_max_parallel_two_raises_config_error(tmp_path: Path):
+    config_file = tmp_path / "config.yaml"
+    config_file.write_text(
+        """
+global:
+  max_parallel: 2
+jobs:
+  - name: notes
+    local_dir: /tmp/source
+    remote: cf-r2:bucket/path
+    interval: 30m
+""".strip()
+    )
+    with pytest.raises(ConfigError, match="global.max_parallel must be 1"):
+        load_config(config_file)
+
+
+def test_invalid_job_name_slash_raises_config_error(tmp_path: Path):
+    config_file = tmp_path / "config.yaml"
+    config_file.write_text(
+        """
+jobs:
+  - name: bad/name
+    local_dir: /tmp/source
+    remote: cf-r2:bucket/path
+    interval: 30m
+""".strip()
+    )
+    with pytest.raises(ConfigError, match=r"jobs\[0\]\.name"):
+        load_config(config_file)
 
 
 def test_zero_interval_raises_config_error(tmp_path: Path):

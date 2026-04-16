@@ -7,6 +7,7 @@ from typing import Any, Mapping
 import yaml
 
 from mesync.models import AppConfig, GlobalConfig, JobConfig
+from mesync.names import validate_job_name
 
 
 class ConfigError(ValueError):
@@ -157,6 +158,12 @@ def load_config(path: str | Path) -> AppConfig:
     else:
         max_parallel = 1
 
+    if max_parallel != 1:
+        raise ConfigError(
+            "global.max_parallel must be 1 until parallel execution is implemented "
+            f"(got {max_parallel})"
+        )
+
     if "dry_run" in global_raw:
         dry_run = _coerce_bool(global_raw["dry_run"], "global.dry_run")
     else:
@@ -181,6 +188,10 @@ def load_config(path: str | Path) -> AppConfig:
                 raise ConfigError(f"jobs[{idx}] missing required field {key!r}")
 
         name = _require_non_empty_str(item["name"], f"jobs[{idx}].name")
+        try:
+            validate_job_name(name)
+        except ValueError as e:
+            raise ConfigError(f"jobs[{idx}].name: {e}") from e
         local_dir_raw = _require_non_empty_str(item["local_dir"], f"jobs[{idx}].local_dir")
         remote = _require_non_empty_str(item["remote"], f"jobs[{idx}].remote")
         interval = _require_non_empty_str(item["interval"], f"jobs[{idx}].interval")
