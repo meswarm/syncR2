@@ -5,7 +5,7 @@ from pathlib import Path
 import typer
 
 from mesync.config import ConfigError, load_config
-from mesync.models import AppConfig
+from mesync.models import AppConfig, JobConfig
 from mesync.runner import get_job_by_name, run_all_jobs, run_job, test_job
 from mesync.scheduler import run_daemon
 
@@ -19,6 +19,15 @@ def _load_app_config(config: Path) -> AppConfig:
         raise typer.BadParameter(str(e), param_hint="config file") from e
 
 
+def _get_job_or_exit(app_config: AppConfig, name: str) -> JobConfig:
+    try:
+        return get_job_by_name(app_config, name)
+    except KeyError:
+        known = ", ".join(sorted(j.name for j in app_config.jobs)) or "(none)"
+        typer.echo(f"Unknown job: {name}. Known jobs: {known}", err=True)
+        raise typer.Exit(1) from None
+
+
 @app.command("list")
 def list_jobs(config: Path = typer.Option(..., exists=True, dir_okay=False)):
     app_config = _load_app_config(config)
@@ -29,7 +38,7 @@ def list_jobs(config: Path = typer.Option(..., exists=True, dir_okay=False)):
 @app.command("test")
 def test_command(name: str, config: Path = typer.Option(..., exists=True, dir_okay=False)):
     app_config = _load_app_config(config)
-    job = get_job_by_name(app_config, name)
+    job = _get_job_or_exit(app_config, name)
     ok, message = test_job(app_config.global_config, job)
     typer.echo(message)
     raise typer.Exit(code=0 if ok else 1)
@@ -38,7 +47,7 @@ def test_command(name: str, config: Path = typer.Option(..., exists=True, dir_ok
 @app.command("run")
 def run_command_cli(name: str, config: Path = typer.Option(..., exists=True, dir_okay=False)):
     app_config = _load_app_config(config)
-    job = get_job_by_name(app_config, name)
+    job = _get_job_or_exit(app_config, name)
     result = run_job(app_config.global_config, job)
     typer.echo(result.summary)
     raise typer.Exit(code=0 if result.success else 1)
