@@ -78,6 +78,33 @@ def _require_non_empty_str(value: Any, field: str) -> str:
     return value.strip()
 
 
+def _parse_job_excludes(value: Any, field: str) -> list[str]:
+    if value is None:
+        return []
+    if not isinstance(value, list):
+        raise ConfigError(f"{field} must be a list of non-empty strings")
+    out: list[str] = []
+    for i, el in enumerate(value):
+        if not isinstance(el, str):
+            raise ConfigError(f"{field}[{i}] must be a non-empty string")
+        s = el.strip()
+        if not s:
+            raise ConfigError(f"{field}[{i}] must be a non-empty string")
+        out.append(s)
+    return out
+
+
+def _parse_optional_backup_dir(value: Any, field: str) -> str | None:
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ConfigError(f"{field} must be a string or null")
+    s = value.strip()
+    if not s:
+        raise ConfigError(f"{field} must be omitted or a non-empty string")
+    return s
+
+
 def load_config(path: str | Path) -> AppConfig:
     config_path = Path(path).expanduser()
     if not config_path.exists():
@@ -167,14 +194,28 @@ def load_config(path: str | Path) -> AppConfig:
         else:
             enabled = True
 
+        if "backup_dir" in item:
+            backup_dir = _parse_optional_backup_dir(
+                item["backup_dir"], f"jobs[{idx}].backup_dir"
+            )
+        else:
+            backup_dir = None
+
+        if "excludes" in item:
+            excludes = _parse_job_excludes(
+                item["excludes"], f"jobs[{idx}].excludes"
+            )
+        else:
+            excludes = []
+
         job = JobConfig(
             name=name,
             enabled=enabled,
             local_dir=_expand_path(local_dir_raw),
             remote=remote,
-            backup_dir=item.get("backup_dir"),
+            backup_dir=backup_dir,
             interval=interval,
-            excludes=list(item.get("excludes", [])),
+            excludes=excludes,
             interval_seconds=parse_interval_seconds(interval),
         )
         jobs.append(job)

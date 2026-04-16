@@ -136,3 +136,66 @@ jobs:
     )
     with pytest.raises(ConfigError, match="zero not allowed"):
         load_config(config_file)
+
+
+def test_excludes_null_loads_as_empty_list(tmp_path: Path):
+    config_file = tmp_path / "config.yaml"
+    config_file.write_text(
+        """
+jobs:
+  - name: notes
+    local_dir: /tmp/source
+    remote: cf-r2:bucket/path
+    interval: 30m
+    excludes: null
+""".strip()
+    )
+    assert load_config(config_file).jobs[0].excludes == []
+
+
+def test_excludes_non_string_element_raises_config_error(tmp_path: Path):
+    config_file = tmp_path / "config.yaml"
+    config_file.write_text(
+        """
+jobs:
+  - name: notes
+    local_dir: /tmp/source
+    remote: cf-r2:bucket/path
+    interval: 30m
+    excludes: [1]
+""".strip()
+    )
+    with pytest.raises(ConfigError, match=r"jobs\[0\]\.excludes\[0\]"):
+        load_config(config_file)
+
+
+def test_backup_dir_wrong_type_raises_config_error(tmp_path: Path):
+    config_file = tmp_path / "config.yaml"
+    config_file.write_text(
+        """
+jobs:
+  - name: notes
+    local_dir: /tmp/source
+    remote: cf-r2:bucket/path
+    interval: 30m
+    backup_dir: 123
+""".strip()
+    )
+    with pytest.raises(ConfigError, match="jobs\\[0\\]\\.backup_dir"):
+        load_config(config_file)
+
+
+def test_backup_dir_empty_string_raises_config_error(tmp_path: Path):
+    config_file = tmp_path / "config.yaml"
+    config_file.write_text(
+        """
+jobs:
+  - name: notes
+    local_dir: /tmp/source
+    remote: cf-r2:bucket/path
+    interval: 30m
+    backup_dir: ""
+""".strip()
+    )
+    with pytest.raises(ConfigError, match="jobs\\[0\\]\\.backup_dir"):
+        load_config(config_file)
