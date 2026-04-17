@@ -1,6 +1,6 @@
-[![语言-中文](https://img.shields.io/badge/语言-中文-green)](README.md)
-[![Language-English](https://img.shields.io/badge/Language-English-blue)](README_EN.md)
-![许可证](https://img.shields.io/badge/license-MIT-blue)
+[语言-中文](README.md)
+[Language-English](README_EN.md)
+许可证
 
 # Mesync（命令行：`syncR2`）
 
@@ -10,12 +10,14 @@
 
 ## 技术栈
 
-| 类别 | 技术 |
-|------|------|
-| 语言 | Python 3.11+ |
-| CLI | Typer |
-| 同步 | rclone（需单独安装并配置 remote） |
-| 配置 | YAML（PyYAML） |
+
+| 类别  | 技术                      |
+| --- | ----------------------- |
+| 语言  | Python 3.11+            |
+| CLI | Typer                   |
+| 同步  | rclone（需单独安装并配置 remote） |
+| 配置  | YAML（PyYAML）            |
+
 
 ## 快速开始
 
@@ -47,7 +49,7 @@ cp config.example.yaml config.yaml
 
 仓库已 `.gitignore` 忽略 `config.yaml` / `config.local.yaml`。公开分享前请确认未将真实配置 `git add`。
 
-2. `global.max_parallel` 当前必须为 `1`（并行执行尚未实现）。
+1. `global.max_parallel` 当前必须为 `1`（并行执行尚未实现）。
 
 ### 本地运行
 
@@ -98,10 +100,10 @@ syncR2 list --config config.example.yaml
 
 ## 贡献指南
 
-1. Fork 本仓库  
-2. 创建分支（`git checkout -b feat/your-feature`）  
-3. 提交（`git commit -m 'feat: ...'`）  
-4. 推送并发起 Pull Request  
+1. Fork 本仓库
+2. 创建分支（`git checkout -b feat/your-feature`）
+3. 提交（`git commit -m 'feat: ...'`）
+4. 推送并发起 Pull Request
 
 ## 许可证
 
