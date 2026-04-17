@@ -147,9 +147,9 @@ global:
 jobs:
   - name: notes
     enabled: true
-    local_dir: /home/txl/Code/meswarm/notes/vault
-    remote: cf-r2:meswarm-notes-vault/sync
-    backup_dir: cf-r2:meswarm-notes-vault/trash/{{date}}
+    local_dir: /path/to/your/vault
+    remote: cf-r2:your-bucket/sync
+    backup_dir: cf-r2:your-bucket/trash/{{date}}
     interval: 30m
     excludes:
       - ".obsidian/cache/**"
@@ -909,9 +909,9 @@ global:
 jobs:
   - name: notes
     enabled: true
-    local_dir: /home/txl/Code/meswarm/notes/vault
-    remote: cf-r2:meswarm-notes-vault/sync
-    backup_dir: cf-r2:meswarm-notes-vault/trash/{{date}}
+    local_dir: /path/to/your/vault
+    remote: cf-r2:your-bucket/sync
+    backup_dir: cf-r2:your-bucket/trash/{{date}}
     interval: 30m
 ```
 
